@@ -6,6 +6,14 @@ This folder is set up to run Claude Code locally through Ollama.
 
 It does not require an Anthropic API key.
 
+> **Status (2026-06-22): chat-only.** Investigation found that Claude Code's
+> *agentic* (tool-using) loop does **not** work reliably with locally available
+> Ollama models on this hardware — small models either emit tool calls as plain
+> text or mangle the arguments. Local chat works but is slow (CPU-only,
+> ~8.5 tok/s). See [ADR-0001](doc/adr/0001-claude-code-with-local-ollama-models.md)
+> for the decision and [experiment log 0001](doc/experiments/0001-ollama-claude-code-tool-calling.md)
+> for the detailed findings.
+
 ## What is in this folder
 
 - `claude-ollama.cmd`: Windows launcher for starting Claude Code with Ollama
