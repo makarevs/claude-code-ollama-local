@@ -33,7 +33,7 @@ Two hard constraints shaped the outcome, neither visible in the code:
    | qwen2.5-coder:1.5b | Emits tool call as **plain-text JSON** in the message body — not executable |
    | qwen2.5-coder:7b   | Same failure as 1.5b — **size does not help** |
    | mistral:7b-instruct| Same — plain-text JSON |
-   | phi4-mini (3.8B)   | Uses the **real** `tool_use` channel, but **mangles arguments** (`{"type":...,"function_params":{...}}` instead of the flat schema) → Claude Code retries forever |
+   | phi4-mini (3.8B)   | Uses the **real** `tool_use` channel, but **mangles arguments** (`{"type":...,"function_params":{...}}` instead of the flat schema) → Claude Code retries forever. Also **non-deterministic** — sometimes refuses to call tools at all. |
 
    The symptom the user saw — Claude Code printing a JSON blob like
    `{"name":"calculate","arguments":{...}}` and stopping — is the model
@@ -53,7 +53,7 @@ process on CPU than the default request timeout allowed.
    model and raise the request timeout. The launcher
    [`claude-ollama-q25.cmd`](../../claude-ollama-q25.cmd) sets
    `API_TIMEOUT_MS=600000` and `OLLAMA_KEEP_ALIVE=5m`, and defaults to a small
-   model created from a `num_ctx 8192` [`Modelfile`](../../Modelfile).
+   `num_ctx 8192` variant built from [`modelfiles/`](../../modelfiles).
 3. For **agentic local coding**, prefer a harness tuned for local models'
    tool-calling quirks — e.g. `ollama launch qwen-code` (tuned for Qwen),
    `opencode`, `cline`, or `droid` — rather than Claude Code.
@@ -78,6 +78,10 @@ process on CPU than the default request timeout allowed.
 - **Positive:** Local chat-only Claude Code works and is documented; the launcher
   is corrected; expectations are realistic; future investigation has a baseline.
 - **Negative:** No local agentic coding via Claude Code on this machine.
+- **Reproduction:** [`doc/experiments/REPRODUCE.md`](../experiments/REPRODUCE.md)
+  drives the PowerShell harness in [`scripts/`](../../scripts) to re-run this on
+  other hardware (notably a CUDA GPU). If results there differ, write a follow-up
+  ADR that supersedes this one.
 - **Follow-ups / open questions** (for further investigation):
   - Does a tool-tuned harness (`qwen-code`/`opencode`) complete the same tasks
     locally? 

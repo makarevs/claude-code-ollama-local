@@ -16,4 +16,5 @@ decision supersedes an earlier one, the new ADR's status says
 ## Related
 
 - Detailed investigation log: [`doc/experiments/0001-ollama-claude-code-tool-calling.md`](../experiments/0001-ollama-claude-code-tool-calling.md)
+- Reproduction runbook (GPU machines): [`doc/experiments/REPRODUCE.md`](../experiments/REPRODUCE.md)
 - Changelog: [`CHANGELOG.md`](../../CHANGELOG.md)

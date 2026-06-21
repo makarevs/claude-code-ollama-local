@@ -1,0 +1,6 @@
+# qwen2.5-coder 7B with an 8192-token context window.
+# Smarter than the 1.5B but slower; like the 1.5B it does NOT emit structured
+# tool calls through Ollama (writes them as plain text). See doc/adr/0001.
+# On a GPU box, consider raising num_ctx to 16384 or 32768 if VRAM allows.
+FROM qwen2.5-coder:7b-instruct-q4_K_M
+PARAMETER num_ctx 8192

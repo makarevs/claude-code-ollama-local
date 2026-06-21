@@ -15,17 +15,26 @@ All notable changes to this project are documented here.
   on a memory-constrained (32 GB) machine.
 
 ### Added
-- `Modelfile` — derives a `num_ctx 8192` variant of the base model so Claude
-  Code's large prompt fits the context window.
+- `modelfiles/` — one Modelfile per `num_ctx 8192` variant (phi4-mini-8k,
+  qwen25coder-1.5b-8k, qwen25coder-7b-8k). Replaces the single root `Modelfile`.
+- `scripts/` — PowerShell experiment harness: `Check-Environment.ps1`,
+  `Setup-Models.ps1`, `Measure-PromptEval.ps1`, `Test-ToolCalling.ps1`.
+- `doc/experiments/REPRODUCE.md` — runbook to re-run the whole investigation on
+  another machine (e.g. with an NVIDIA GPU), with a CPU-vs-GPU results template.
+- `CLAUDE.md` — guidance for Claude Code working in this repo.
 - `doc/adr/0001-claude-code-with-local-ollama-models.md` — decision: Claude Code
   is **chat-only** with local Ollama models on this hardware; agentic local
   coding should use a tool-tuned harness. See also `doc/adr/README.md`.
 - `doc/experiments/0001-ollama-claude-code-tool-calling.md` — detailed
   investigation log (connectivity, ~8.5 tok/s CPU speed wall, tool-calling
-  failures across models, phi4-mini retry loop).
+  failures across models, phi4-mini retry loop and non-determinism).
+
+### Changed
+- `claude-ollama-q25.cmd` now honors `$env:CLAUDE_MODEL` (override without editing
+  the file) and points at the new `modelfiles/` for building variants.
 
 ### Notes
 - **Key finding:** none of the locally available models drive Claude Code's
   agentic loop reliably. qwen2.5-coder (1.5b & 7b) and mistral:7b emit tool
   calls as plain text; phi4-mini uses the real `tool_use` channel but mangles
-  the argument shape. Full rationale in ADR-0001.
+  the argument shape and is non-deterministic. Full rationale in ADR-0001.

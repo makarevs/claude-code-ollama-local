@@ -2,174 +2,98 @@
 
 ![Demo](assets/Img.png)
 
-This folder is set up to run Claude Code locally through Ollama.
+Run the Claude Code CLI locally against an [Ollama](https://ollama.com) model —
+no Anthropic API key required.
 
-It does not require an Anthropic API key.
-
-> **Status (2026-06-22): chat-only.** Investigation found that Claude Code's
-> *agentic* (tool-using) loop does **not** work reliably with locally available
-> Ollama models on this hardware — small models either emit tool calls as plain
-> text or mangle the arguments. Local chat works but is slow (CPU-only,
-> ~8.5 tok/s). See [ADR-0001](doc/adr/0001-claude-code-with-local-ollama-models.md)
-> for the decision and [experiment log 0001](doc/experiments/0001-ollama-claude-code-tool-calling.md)
-> for the detailed findings.
-
-## What is in this folder
-
-- `claude-ollama.cmd`: Windows launcher for starting Claude Code with Ollama
-- `src/`: Claude Code source files
-
-## Current default model
-
-The launcher currently uses:
-
-```cmd
-qwen3:1.7b
-```
-
-This was chosen because it is smaller than `qwen3.5:4b` and more likely to run on lower-end hardware.
+> **Status (2026-06-22): chat-only on this hardware.** Investigation found that
+> Claude Code's *agentic* (tool-using) loop does **not** work reliably with the
+> locally available Ollama models: small models either emit tool calls as plain
+> text (qwen2.5-coder, mistral) or return structured calls with malformed
+> arguments (phi4-mini), and tool-calling is non-deterministic. Plain chat works
+> but is slow (CPU-only here, ~8.5 tok/s).
+>
+> See **[ADR-0001](doc/adr/0001-claude-code-with-local-ollama-models.md)** for the
+> decision, **[experiment 0001](doc/experiments/0001-ollama-claude-code-tool-calling.md)**
+> for the findings, and **[REPRODUCE.md](doc/experiments/REPRODUCE.md)** to re-run
+> the whole thing on another machine (e.g. one with an NVIDIA GPU).
 
 ## Requirements
 
-- Windows
-- Ollama installed and running
-- Node.js and npm installed
-- Claude Code CLI installed globally
+- Windows (PowerShell), Ollama installed & running, Node.js + npm
+- Claude Code CLI: `npm.cmd install -g @anthropic-ai/claude-code`
 
-## Install Claude Code CLI
+## Quick start
 
 ```powershell
-npm.cmd install -g @anthropic-ai/claude-code
+# 1. Pull models and build the 8k-context variants used here:
+pwsh -File scripts/Setup-Models.ps1
+
+# 2. Launch Claude Code wired to a local model:
+.\claude-ollama-q25.cmd
 ```
 
-## Pull the Ollama model
+The launcher uses Ollama's built-in integration (`ollama launch claude`), which
+sets the base URL, a dummy API key, and bypasses Claude Code's model-name
+validation for you. It also sets `API_TIMEOUT_MS` (so slow CPU inference doesn't
+time out) and `OLLAMA_KEEP_ALIVE` (so idle models don't sit in RAM).
+
+Override the model without editing the file:
 
 ```powershell
-ollama pull qwen3:1.7b
+$env:CLAUDE_MODEL = "qwen25coder-7b-8k"
+.\claude-ollama-q25.cmd
 ```
 
-If you want a larger model later, you can try:
+## Repository layout
 
-```powershell
-ollama pull qwen3.5:4b
+```
+claude-ollama-q25.cmd     Main launcher (fixed). Honors $env:CLAUDE_MODEL.
+claude-ollama.cmd         Original minimal launcher (kept for reference).
+modelfiles/               Modelfiles that add num_ctx 8192 to each base model.
+scripts/                  PowerShell experiment harness (see below).
+doc/adr/                  Architecture Decision Records (start at README.md).
+doc/experiments/          Investigation log + REPRODUCE.md runbook.
+assets/                   Screenshots used in this README.
+CHANGELOG.md              What changed and why.
+CLAUDE.md                 Guidance for Claude Code working in this repo.
 ```
 
-## Run Claude Code
+## Experiment scripts
 
-From this folder:
+All in [`scripts/`](scripts), run from the repo root:
 
-```powershell
-cd C:\Users\hp\claude-code
-.\claude-ollama.cmd
-```
+| Script | What it does |
+|--------|--------------|
+| `Check-Environment.ps1` | Reports versions, CPU, RAM, GPU, and Ollama CPU/GPU offload |
+| `Setup-Models.ps1` | Pulls base models and builds the 8k variants from `modelfiles/` |
+| `Measure-PromptEval.ps1` | Benchmarks prompt-eval tok/s (the "speed wall") and shows GPU vs CPU |
+| `Test-ToolCalling.ps1` | The core test: does a model emit **structured** tool calls? PASS/PARTIAL/FAIL |
 
-## How the launcher works
+> **PowerShell gotcha:** `pwsh -File script.ps1 -Models a,b` does **not** split
+> the array. For custom list args use
+> `pwsh -Command "& './scripts/Test-ToolCalling.ps1' -Models a,b"`.
 
-The launcher uses Ollama's Claude Code integration:
+## Why it's slow / how to make it fast
 
-```cmd
-ollama launch claude --model qwen3:1.7b
-```
+Claude Code sends a ~10–15k-token system prompt + tool definitions on every
+turn. Processing that is **prompt-eval bound**. On CPU-only hardware that's the
+bottleneck; a CUDA/ROCm GPU is the real fix. Intel iGPUs (Iris Xe) are **not**
+used by Ollama. See [REPRODUCE.md](doc/experiments/REPRODUCE.md) to measure the
+GPU speedup.
 
-If you pass extra arguments, they are forwarded to Claude Code.
+## For real local agentic coding
 
-Example:
-
-```powershell
-.\claude-ollama.cmd --help
-```
-
-## Changing the default model
-
-Open `claude-ollama.cmd` and change this line:
-
-```cmd
-if "%CLAUDE_OLLAMA_MODEL%"=="" set "CLAUDE_OLLAMA_MODEL=qwen3:1.7b"
-```
-
-Examples:
-
-```cmd
-if "%CLAUDE_OLLAMA_MODEL%"=="" set "CLAUDE_OLLAMA_MODEL=qwen3.5:4b"
-```
-
-or
-
-```cmd
-if "%CLAUDE_OLLAMA_MODEL%"=="" set "CLAUDE_OLLAMA_MODEL=qwen3:4b"
-```
-
-## Important notes
-
-- Regular Ollama chat can work even when Claude Code feels much slower.
-- Claude Code sends a much larger prompt than a simple chat request.
-
-## CPU-only fallback
-
-If GPU mode crashes, force Ollama to CPU:
-
-```powershell
-setx CUDA_VISIBLE_DEVICES "-1"
-```
-
-Then:
-
-1. Quit Ollama from the system tray.
-2. Start Ollama again.
-3. Open a new PowerShell window.
-4. Run `.\claude-ollama.cmd`.
-
-To re-enable GPU later:
-
-```powershell
-[Environment]::SetEnvironmentVariable("CUDA_VISIBLE_DEVICES", $null, "User")
-```
-
-Then restart Ollama.
-
+Claude Code is tuned for Claude's exact tool-use format. For driving *local*
+models agentically, prefer a harness built for them — Ollama's `ollama launch`
+menu also offers `qwen-code` (tuned for Qwen), `opencode`, `cline`, and `droid`.
+Keep Claude Code on the real Anthropic API when you need its agentic behaviour.
 
 ## Troubleshooting
 
-### Claude Code tries to connect to Anthropic
-
-Use the launcher:
-
-```powershell
-.\claude-ollama.cmd
-```
-
-Do not run plain `claude` directly for this local setup.
-
-### The model is too slow
-
-Try a smaller model such as:
-
-```powershell
-ollama pull qwen3:1.7b
-```
-
-### Ollama crashes or returns 500 errors
-
-Try CPU mode first:
-
-```powershell
-setx CUDA_VISIBLE_DEVICES "-1"
-```
-
-Then restart Ollama.
-
-### Check what Ollama is doing
-
-```powershell
-ollama ps
-```
-
-## Commands used in this setup
-
-```powershell
-npm.cmd install -g @anthropic-ai/claude-code
-ollama pull qwen3:1.7b
-cd C:\Users\hp\claude-code
-.\claude-ollama.cmd
-```
-#
+- **"API error · Retrying…"** — usually the request timing out on slow CPU
+  inference. The launcher sets `API_TIMEOUT_MS=600000`; also try a smaller model.
+- **Claude Code tries to reach Anthropic** — use the launcher, not plain `claude`.
+- **Model prints JSON instead of acting** — that's a failed/hallucinated tool
+  call (the core finding). See ADR-0001.
+- **Check what Ollama is doing** — `ollama ps` (watch the `PROCESSOR` column).
+- **Free RAM** — `ollama stop <model>`; lower `OLLAMA_KEEP_ALIVE`.

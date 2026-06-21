@@ -1,0 +1,8 @@
+# phi4-mini with an 8192-token context window.
+# phi4-mini is the ONLY locally tested model that emits STRUCTURED tool calls
+# (stop_reason: tool_use) through Ollama's Anthropic-compat endpoint - though it
+# mangles the argument shape. See doc/adr/0001 and doc/experiments/0001.
+# On a GPU box with spare VRAM you can raise num_ctx (phi4-mini supports up to
+# 131072) so Claude Code's large system prompt fits with room to spare.
+FROM phi4-mini:latest
+PARAMETER num_ctx 8192

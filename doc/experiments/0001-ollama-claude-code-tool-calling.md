@@ -7,6 +7,8 @@
   (tool-using) work.
 - **Outcome:** Connectivity and chat work; **agentic tool use does not** with any
   locally available model. See [ADR-0001](../adr/0001-claude-code-with-local-ollama-models.md).
+- **Reproduce / extend (e.g. on a GPU machine):** [REPRODUCE.md](REPRODUCE.md),
+  which drives the PowerShell harness in [`scripts/`](../../scripts).
 
 ---
 
@@ -80,7 +82,7 @@ is the root of the original "API error / Request timed out".
 
 **Mitigations applied** in [`claude-ollama-q25.cmd`](../../claude-ollama-q25.cmd):
 - `API_TIMEOUT_MS=600000` (10 min) so Claude Code waits instead of erroring.
-- Small model + `num_ctx 8192` [`Modelfile`](../../Modelfile).
+- Small model + `num_ctx 8192` variant (see [`modelfiles/`](../../modelfiles)).
 - `OLLAMA_KEEP_ALIVE=5m` (was 30m — see §7, RAM).
 
 A headless chat-only run then succeeded:
@@ -122,9 +124,18 @@ the weather in Paris."*
 Expected `input:{"city":"Paris"}`. phi4-mini nests the real args under
 `function_params` and adds a spurious `type`.
 
+### 5d. phi4-mini is non-deterministic
+
+A later scripted re-run (`scripts/Test-ToolCalling.ps1`) showed phi4-mini
+**refusing outright** — `"I'm sorry, but I can't directly call external
+tools..."` (verdict FAIL) — where the earlier raw-curl run produced a
+structured-but-malformed call (verdict PARTIAL). So phi4-mini oscillates between
+PARTIAL and FAIL across runs and **never reaches a reliable PASS**. Any
+reproduction must run the probe several times, not once.
+
 **Conclusion:** The failure is the **model**, not the shim. qwen2.5-coder (any
-size) and mistral don't emit structured calls at all; phi4-mini does but with a
-malformed `input`.
+size) and mistral don't emit structured calls at all; phi4-mini does only
+sometimes, and with a malformed `input` when it does.
 
 ---
 
