@@ -1,0 +1,32 @@
+name: Task / feature / investigation
+description: A unit of work that touches code or docs
+labels: ["type:task"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - feature
+        - chore
+        - investigation
+        - docs
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What needs to be done and why.
+    validations:
+      required: true
+  - type: textarea
+    id: ac
+    attributes:
+      label: Acceptance criteria
+      description: Observable, pass/fail conditions for "done".
+  - type: textarea
+    id: links
+    attributes:
+      label: Context / links
+      description: Related ADRs, experiment-log sections, files.

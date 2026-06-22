@@ -33,6 +33,18 @@ All notable changes to this project are documented here.
 - `claude-ollama-q25.cmd` now honors `$env:CLAUDE_MODEL` (override without editing
   the file) and points at the new `modelfiles/` for building variants.
 
+### Added — project management (hybrid model)
+- Adopted a **hybrid** PM model: GitHub Issues + Project board as the Kanban;
+  in-repo docs (`doc/adr/`, `doc/KEY_BUGS.md`, `CHANGELOG.md`) hold the "why".
+- `doc/github-hybrid-guide.md` — hands-on `gh` runbook (auth/scopes, make private,
+  labels, issues, Project board, `Fixes #N`, and a GitHub Actions primer).
+- `.github/ISSUE_TEMPLATE/` — `bug_report.yml` (with `regime` + `authoring-model`
+  fields), `task.yml`, `config.yml`.
+- Context layer adapted from ClaudeContextKit: `doc/KEY_BUGS.md`,
+  `doc/WORKING_WITH_CLAUDE.md`; CLAUDE.md gains a PM section.
+  (Did **not** adopt the kit's file-based `doc/specs/` Kanban — it would
+  duplicate the GitHub board.)
+
 ### Notes
 - **Key finding:** none of the locally available models drive Claude Code's
   agentic loop reliably. qwen2.5-coder (1.5b & 7b) and mistral:7b emit tool

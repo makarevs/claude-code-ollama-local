@@ -1,0 +1,35 @@
+name: Bug report
+description: Something is broken or behaving incorrectly
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: The symptom you observed.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Commands or actions that trigger it.
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+  - type: input
+    id: regime
+    attributes:
+      label: Subsystem / regime
+      description: Which part triggered it (e.g. launcher, scripts/Test-ToolCalling, modelfiles, ollama-compat).
+  - type: input
+    id: authoring-model
+    attributes:
+      label: Authoring model (optional)
+      description: The model that produced the buggy code, if known (e.g. claude-opus-4-8). Lets us later spot model-correlated defects.
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: Paste relevant output of `scripts/Check-Environment.ps1`.

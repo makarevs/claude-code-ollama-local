@@ -1,0 +1,6 @@
+# Keep "blank issue" available for quick notes, but steer toward the forms.
+blank_issues_enabled: true
+contact_links:
+  - name: Reproduction runbook
+    url: https://github.com/makarevs/claude-code-ollama-local/blob/main/doc/experiments/REPRODUCE.md
+    about: Before filing a model/tool-calling bug, try reproducing with the harness.
