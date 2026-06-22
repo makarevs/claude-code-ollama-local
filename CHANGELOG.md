@@ -33,6 +33,12 @@ All notable changes to this project are documented here.
 - `claude-ollama-q25.cmd` now honors `$env:CLAUDE_MODEL` (override without editing
   the file) and points at the new `modelfiles/` for building variants.
 
+### Added — onboarding
+- `doc/SETUP.md` — from-scratch setup on a new machine (prerequisites, clone,
+  build models, run, where everything lives). Linked from README.
+- `doc/adr/0002-project-management-hybrid-github-issues.md` — records the PM
+  options comparison (file-based vs GitHub vs Jira) and the hybrid decision.
+
 ### Added — project management (hybrid model)
 - Adopted a **hybrid** PM model: GitHub Issues + Project board as the Kanban;
   in-repo docs (`doc/adr/`, `doc/KEY_BUGS.md`, `CHANGELOG.md`) hold the "why".

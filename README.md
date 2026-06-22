@@ -22,6 +22,10 @@ no Anthropic API key required.
 - Windows (PowerShell), Ollama installed & running, Node.js + npm
 - Claude Code CLI: `npm.cmd install -g @anthropic-ai/claude-code`
 
+> **Setting up on a fresh machine?** Follow [`doc/SETUP.md`](doc/SETUP.md) — it
+> walks through prerequisites, cloning, building models, and where everything
+> lives.
+
 ## Quick start
 
 ```powershell

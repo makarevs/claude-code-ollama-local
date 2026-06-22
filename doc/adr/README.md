@@ -12,6 +12,7 @@ decision supersedes an earlier one, the new ADR's status says
 | ADR | Title | Status |
 |-----|-------|--------|
 | [0001](0001-claude-code-with-local-ollama-models.md) | Running Claude Code against local Ollama models | Accepted |
+| [0002](0002-project-management-hybrid-github-issues.md) | Project management: hybrid GitHub Issues + in-repo docs | Accepted |
 
 ## Related
 
